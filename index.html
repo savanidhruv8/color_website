@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Color Wheel Selector</title>
+    <style>
+        :root {
+            --primary-color: #3A7BD5;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --text-color: #1a1a2e;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: row;
+            gap: 40px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .left-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            min-width: 320px;
+        }
+
+        .right-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            min-width: 350px;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: 320px;
+            height: 320px;
+        }
+
+        .color-wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            cursor: crosshair;
+            box-shadow: 0 0 0 4px var(--border-color), 0 10px 40px rgba(0, 0, 0, 0.15);
+            user-select: none;
+            touch-action: none;
+        }
+
+        .wheel-selector {
+            position: absolute;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #A06480;
+            border: 4px solid white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3), 0 0 0 2px rgba(0, 0, 0, 0.1);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .wheel-selector.dragging {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), 0 0 0 3px rgba(0, 0, 0, 0.15);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .color-preview {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .preview-box {
+            width: 100%;
+            height: 80px;
+            border-radius: 12px;
+            background-color: #A06480;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.1s ease;
+        }
+
+        .chat-button {
+            width: 100%;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, var(--primary-color), #5a9de8);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(58, 123, 213, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .chat-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(58, 123, 213, 0.4);
+            background: linear-gradient(135deg, #4a6bc5, #3A7BD5);
+        }
+
+        .chat-button:active {
+            transform: translateY(0);
+        }
+
+        .color-values {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .color-value {
+            background: var(--bg-color);
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 1px solid var(--border-color);
+        }
+
+        .color-value:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        .color-value label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .color-value span {
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-color);
+        }
+
+        .input-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .format-tabs {
+            display: flex;
+            gap: 6px;
+            border-radius: 8px;
+            background: var(--bg-color);
+            padding: 4px;
+        }
+
+        .format-tab {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .format-tab:hover {
+            background: rgba(58, 123, 213, 0.1);
+        }
+
+        .format-tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .color-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-color);
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .color-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(58, 123, 213, 0.1);
+        }
+
+        .sliders-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .slider-value {
+            font-family: 'Monaco', 'Consolas', monospace;
+            color: var(--primary-color);
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--primary-color);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--primary-color);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        #hueSlider {
+            background: linear-gradient(to right,
+                    hsl(0, 100%, 50%), hsl(60, 100%, 50%), hsl(120, 100%, 50%),
+                    hsl(180, 100%, 50%), hsl(240, 100%, 50%), hsl(300, 100%, 50%),
+                    hsl(360, 100%, 50%));
+        }
+
+        #saturationSlider {
+            background: linear-gradient(to right, hsl(0, 0%, 50%), hsl(0, 100%, 50%));
+        }
+
+        #lightnessSlider {
+            background: linear-gradient(to right, #000, #808080, #fff);
+        }
+
+        .harmonies-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .harmony-select {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-color);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .harmony-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(58, 123, 213, 0.1);
+        }
+
+        .harmony-colors {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+            gap: 10px;
+        }
+
+        .harmony-swatch {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 3px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .harmony-swatch:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .harmony-swatch.active {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(58, 123, 213, 0.3);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text-color);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 600;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .instructions {
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .card {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .right-section {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .wheel-wrapper {
+                width: 280px;
+                height: 280px;
+            }
+
+            .card {
+                padding: 25px;
+            }
+
+            .color-values {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>🎨 Color Wheel Selector</h1>
+        <p class="subtitle">Drag anywhere on the wheel to pick a color</p>
+    </header>
+
+    <div class="card">
+        <!-- Left Section: Color Wheel & Preview -->
+        <div class="left-section">
+            <div class="wheel-wrapper">
+                <canvas class="color-wheel" id="colorWheel" width="320" height="320"></canvas>
+                <div class="wheel-selector" id="wheelSelector"></div>
+            </div>
+
+            <div class="color-preview">
+                <div class="preview-box" id="previewBox"></div>
+            </div>
+
+            <button class="chat-button" onclick="chatMoreOptions()">
+                <span>💬</span>
+                <span>Chat More Color Options</span>
+            </button>
+        </div>
+
+        <!-- Right Section: All Controls -->
+        <div class="right-section">
+            <!-- Color Values Display -->
+            <div class="color-values">
+                <div class="color-value" onclick="copyValue('hex')">
+                    <label>HEX</label>
+                    <span id="hexValue">#A06480</span>
+                </div>
+                <div class="color-value" onclick="copyValue('rgb')">
+                    <label>RGB</label>
+                    <span id="rgbValue">160, 100, 128</span>
+                </div>
+                <div class="color-value" onclick="copyValue('hsl')">
+                    <label>HSL</label>
+                    <span id="hslValue">332°, 24%, 51%</span>
+                </div>
+                <div class="color-value" onclick="copyValue('oklch')">
+                    <label>OKLCH</label>
+                    <span id="oklchValue">0.58, 0.09, 351</span>
+                </div>
+            </div>
+
+            <!-- Color Input Section -->
+            <div class="input-section">
+                <div class="section-title">Enter Color</div>
+                <div class="format-tabs">
+                    <button class="format-tab active" data-format="hex">HEX</button>
+                    <button class="format-tab" data-format="rgb">RGB</button>
+                    <button class="format-tab" data-format="hsl">HSL</button>
+                    <button class="format-tab" data-format="oklch">OKLCH</button>
+                </div>
+                <input type="text" id="colorInput" class="color-input" placeholder="#A06480" value="#A06480">
+            </div>
+
+            <!-- HSL Sliders Section -->
+            <div class="sliders-section">
+                <div class="section-title">Fine Tune</div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Hue</span>
+                        <span class="slider-value" id="hueDisplay">332°</span>
+                    </div>
+                    <input type="range" id="hueSlider" min="0" max="360" value="332">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Saturation</span>
+                        <span class="slider-value" id="satDisplay">24%</span>
+                    </div>
+                    <input type="range" id="saturationSlider" min="0" max="100" value="24">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-label">
+                        <span>Lightness</span>
+                        <span class="slider-value" id="lightDisplay">51%</span>
+                    </div>
+                    <input type="range" id="lightnessSlider" min="0" max="100" value="51">
+                </div>
+            </div>
+
+            <!-- Color Harmonies Section -->
+            <div class="harmonies-section">
+                <div class="section-title">Color Harmonies</div>
+                <select id="harmonySelect" class="harmony-select">
+                    <option value="analogous">Analogous</option>
+                    <option value="complementary">Complementary</option>
+                    <option value="split">Split Complementary</option>
+                    <option value="triadic">Triadic</option>
+                    <option value="square">Square</option>
+                    <option value="tetradic">Tetradic</option>
+                </select>
+                <div id="harmonyColors" class="harmony-colors"></div>
+            </div>
+
+            <p class="instructions">Click on any color value to copy it</p>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">Copied!</div>
+
+    <script>
+        // State
+        let currentColor = {
+            hex: '#A06480',
+            rgb: { r: 160, g: 100, b: 128 },
+            hsl: { h: 332, s: 24, l: 51 }
+        };
+        let isDragging = false;
+
+        // Elements
+        const colorWheel = document.getElementById('colorWheel');
+        const wheelSelector = document.getElementById('wheelSelector');
+        const previewBox = document.getElementById('previewBox');
+        const hexValue = document.getElementById('hexValue');
+        const rgbValue = document.getElementById('rgbValue');
+        const hslValue = document.getElementById('hslValue');
+        const oklchValue = document.getElementById('oklchValue');
+        const toast = document.getElementById('toast');
+
+        // New elements
+        const colorInput = document.getElementById('colorInput');
+        const formatTabs = document.querySelectorAll('.format-tab');
+        const hueSlider = document.getElementById('hueSlider');
+        const saturationSlider = document.getElementById('saturationSlider');
+        const lightnessSlider = document.getElementById('lightnessSlider');
+        const hueDisplay = document.getElementById('hueDisplay');
+        const satDisplay = document.getElementById('satDisplay');
+        const lightDisplay = document.getElementById('lightDisplay');
+        const harmonySelect = document.getElementById('harmonySelect');
+        const harmonyColors = document.getElementById('harmonyColors');
+
+        let activeFormat = 'hex';
+        let isUpdatingFromWheel = false;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            drawColorWheel();
+            updateSelectorPosition();
+            updateSliders();
+            setupInputListeners();
+            setupSliderListeners();
+            generateHarmony();
+        });
+
+        // Setup input tab listeners
+        function setupInputListeners() {
+            // Format tab switching
+            formatTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    formatTabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    activeFormat = tab.dataset.format;
+                    updateInputField();
+                });
+            });
+
+            // Color input listener
+            colorInput.addEventListener('input', () => {
+                const value = colorInput.value.trim();
+                parseColorInput(value);
+            });
+
+            colorInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    colorInput.blur();
+                }
+            });
+        }
+
+        // Setup slider listeners
+        function setupSliderListeners() {
+            hueSlider.addEventListener('input', () => {
+                if (!isUpdatingFromWheel) {
+                    currentColor.hsl.h = parseInt(hueSlider.value);
+                    updateFromSliders();
+                }
+            });
+
+            saturationSlider.addEventListener('input', () => {
+                if (!isUpdatingFromWheel) {
+                    currentColor.hsl.s = parseInt(saturationSlider.value);
+                    updateFromSliders();
+                }
+            });
+
+            lightnessSlider.addEventListener('input', () => {
+                if (!isUpdatingFromWheel) {
+                    currentColor.hsl.l = parseInt(lightnessSlider.value);
+                    updateFromSliders();
+                }
+            });
+
+            // Harmony selector
+            harmonySelect.addEventListener('change', generateHarmony);
+        }
+
+        // Parse color input based on active format
+        function parseColorInput(value) {
+            try {
+                let h, s, l;
+                switch (activeFormat) {
+                    case 'hex':
+                        if (/^#?([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(value)) {
+                            const hex = value.startsWith('#') ? value : '#' + value;
+                            const rgb = hexToRgb(hex);
+                            const hsl = rgbToHsl(rgb.r, rgb.g, rgb.b);
+                            updateColorFromHSL(hsl.h, hsl.s, hsl.l);
+                        }
+                        break;
+                    case 'rgb':
+                        const rgbMatch = value.match(/^\s*rgb?\(?\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)?\s*$/i);
+                        if (rgbMatch) {
+                            const r = Math.min(255, parseInt(rgbMatch[1]));
+                            const g = Math.min(255, parseInt(rgbMatch[2]));
+                            const b = Math.min(255, parseInt(rgbMatch[3]));
+                            const hsl = rgbToHsl(r, g, b);
+                            updateColorFromHSL(hsl.h, hsl.s, hsl.l);
+                        }
+                        break;
+                    case 'hsl':
+                        const hslMatch = value.match(/^\s*hsl?\(?\s*(\d+)\s*,\s*(\d+)%?\s*,\s*(\d+)%?\s*\)?\s*$/i);
+                        if (hslMatch) {
+                            h = Math.min(360, parseInt(hslMatch[1]));
+                            s = Math.min(100, parseInt(hslMatch[2]));
+                            l = Math.min(100, parseInt(hslMatch[3]));
+                            updateColorFromHSL(h, s, l);
+                        }
+                        break;
+                    case 'oklch':
+                        const oklchMatch = value.match(/^\s*oklch?\(?\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)?\s*$/i);
+                        if (oklchMatch) {
+                            // Approximate conversion from OKLCH to HSL
+                            l = Math.min(100, Math.round(parseFloat(oklchMatch[1]) * 100));
+                            s = Math.min(100, Math.round(parseFloat(oklchMatch[2]) * 250));
+                            h = Math.round(parseFloat(oklchMatch[3])) % 360;
+                            updateColorFromHSL(h, s, l);
+                        }
+                        break;
+                }
+            } catch (e) {
+                console.log('Invalid color format');
+            }
+        }
+
+        // Update color from HSL values
+        function updateColorFromHSL(h, s, l) {
+            isUpdatingFromWheel = true;
+            currentColor.hsl = { h, s, l };
+            const rgb = hslToRgb(h, s, l);
+            currentColor.rgb = rgb;
+            currentColor.hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+            updateDisplay();
+            updateSelectorPosition();
+            updateSliders();
+            generateHarmony();
+            isUpdatingFromWheel = false;
+        }
+
+        // Update from sliders
+        function updateFromSliders() {
+            const { h, s, l } = currentColor.hsl;
+            const rgb = hslToRgb(h, s, l);
+            currentColor.rgb = rgb;
+            currentColor.hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+            updateDisplay();
+            updateSelectorPosition();
+            updateSliderDisplays();
+            updateInputField();
+            generateHarmony();
+        }
+
+        // Update slider positions
+        function updateSliders() {
+            hueSlider.value = currentColor.hsl.h;
+            saturationSlider.value = currentColor.hsl.s;
+            lightnessSlider.value = currentColor.hsl.l;
+            updateSliderDisplays();
+            updateSliderGradients();
+        }
+
+        // Update slider value displays
+        function updateSliderDisplays() {
+            hueDisplay.textContent = currentColor.hsl.h + '°';
+            satDisplay.textContent = currentColor.hsl.s + '%';
+            lightDisplay.textContent = currentColor.hsl.l + '%';
+        }
+
+        // Update slider gradient tracks
+        function updateSliderGradients() {
+            const { h, s, l } = currentColor.hsl;
+            saturationSlider.style.background = `linear-gradient(to right, hsl(${h}, 0%, ${l}%), hsl(${h}, 100%, ${l}%))`;
+        }
+
+        // Update input field based on active format
+        function updateInputField() {
+            const { hex, rgb, hsl } = currentColor;
+            const oklch = rgbToOklch(rgb.r, rgb.g, rgb.b);
+            switch (activeFormat) {
+                case 'hex':
+                    colorInput.value = hex;
+                    colorInput.placeholder = '#RRGGBB';
+                    break;
+                case 'rgb':
+                    colorInput.value = `${rgb.r}, ${rgb.g}, ${rgb.b}`;
+                    colorInput.placeholder = '255, 128, 64';
+                    break;
+                case 'hsl':
+                    colorInput.value = `${hsl.h}, ${hsl.s}%, ${hsl.l}%`;
+                    colorInput.placeholder = '180, 50%, 50%';
+                    break;
+                case 'oklch':
+                    colorInput.value = `${oklch.l.toFixed(2)}, ${oklch.c.toFixed(2)}, ${Math.round(oklch.h)}`;
+                    colorInput.placeholder = '0.65, 0.15, 180';
+                    break;
+            }
+        }
+
+        // Draw the color wheel
+        function drawColorWheel() {
+            const ctx = colorWheel.getContext('2d');
+            const centerX = colorWheel.width / 2;
+            const centerY = colorWheel.height / 2;
+            const radius = colorWheel.width / 2;
+
+            for (let angle = 0; angle < 360; angle += 1) {
+                const startAngle = (angle - 0.5) * Math.PI / 180;
+                const endAngle = (angle + 0.5) * Math.PI / 180;
+
+                const gradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
+                gradient.addColorStop(0, `hsl(${angle}, 0%, 100%)`);
+                gradient.addColorStop(0.15, `hsl(${angle}, 20%, 95%)`);
+                gradient.addColorStop(0.4, `hsl(${angle}, 60%, 70%)`);
+                gradient.addColorStop(0.7, `hsl(${angle}, 90%, 55%)`);
+                gradient.addColorStop(1, `hsl(${angle}, 100%, 50%)`);
+
+                ctx.fillStyle = gradient;
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fill();
+            }
+        }
+
+        // Handle wheel interaction
+        function handleWheelInteraction(e) {
+            const rect = colorWheel.getBoundingClientRect();
+            const centerX = rect.width / 2;
+            const centerY = rect.height / 2;
+
+            let clientX, clientY;
+            if (e.touches) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+
+            const x = clientX - rect.left - centerX;
+            const y = clientY - rect.top - centerY;
+
+            // Calculate distance from center
+            const distance = Math.sqrt(x * x + y * y);
+            const maxRadius = rect.width / 2;
+
+            // Clamp to wheel bounds
+            let clampedX = x;
+            let clampedY = y;
+            if (distance > maxRadius) {
+                const scale = maxRadius / distance;
+                clampedX = x * scale;
+                clampedY = y * scale;
+            }
+
+            const clampedDistance = Math.sqrt(clampedX * clampedX + clampedY * clampedY);
+            const normalizedDistance = Math.min(1, clampedDistance / maxRadius);
+
+            // Calculate angle (hue)
+            const angle = (Math.atan2(clampedY, clampedX) * (180 / Math.PI) + 360) % 360;
+
+            // Calculate saturation and lightness based on distance
+            let saturation, lightness;
+            if (normalizedDistance < 0.15) {
+                saturation = Math.round(normalizedDistance / 0.15 * 20);
+                lightness = 100 - Math.round(normalizedDistance / 0.15 * 5);
+            } else if (normalizedDistance < 0.4) {
+                const t = (normalizedDistance - 0.15) / 0.25;
+                saturation = 20 + Math.round(t * 40);
+                lightness = 95 - Math.round(t * 25);
+            } else if (normalizedDistance < 0.7) {
+                const t = (normalizedDistance - 0.4) / 0.3;
+                saturation = 60 + Math.round(t * 30);
+                lightness = 70 - Math.round(t * 15);
+            } else {
+                const t = (normalizedDistance - 0.7) / 0.3;
+                saturation = 90 + Math.round(t * 10);
+                lightness = 55 - Math.round(t * 5);
+            }
+
+            // Update current color
+            currentColor.hsl = { h: Math.round(angle), s: saturation, l: lightness };
+            const rgb = hslToRgb(angle, saturation, lightness);
+            currentColor.rgb = rgb;
+            currentColor.hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+
+            // Update UI
+            updateDisplay();
+            updateSelectorFromPosition(clampedX + centerX, clampedY + centerY);
+            updateSliders();
+            updateInputField();
+            generateHarmony();
+        }
+
+        // Update selector position based on current color
+        function updateSelectorPosition() {
+            const wrapper = document.querySelector('.wheel-wrapper');
+            const maxRadius = wrapper.offsetWidth / 2;
+            const radius = (currentColor.hsl.s / 100) * maxRadius;
+            const angle = currentColor.hsl.h * (Math.PI / 180);
+
+            const x = maxRadius + radius * Math.cos(angle);
+            const y = maxRadius + radius * Math.sin(angle);
+
+            wheelSelector.style.left = x + 'px';
+            wheelSelector.style.top = y + 'px';
+            wheelSelector.style.backgroundColor = currentColor.hex;
+        }
+
+        // Update selector from calculated position
+        function updateSelectorFromPosition(x, y) {
+            wheelSelector.style.left = x + 'px';
+            wheelSelector.style.top = y + 'px';
+            wheelSelector.style.backgroundColor = currentColor.hex;
+        }
+
+        // Generate color harmony
+        function generateHarmony() {
+            const harmonyType = harmonySelect.value;
+            const { h, s, l } = currentColor.hsl;
+            let colors = [];
+
+            switch (harmonyType) {
+                case 'analogous':
+                    colors = [
+                        { h: (h - 30 + 360) % 360, s, l },
+                        { h: (h - 15 + 360) % 360, s, l },
+                        { h, s, l },
+                        { h: (h + 15) % 360, s, l },
+                        { h: (h + 30) % 360, s, l }
+                    ];
+                    break;
+                case 'complementary':
+                    colors = [
+                        { h, s, l },
+                        { h: (h + 180) % 360, s, l }
+                    ];
+                    break;
+                case 'split':
+                    colors = [
+                        { h, s, l },
+                        { h: (h + 150) % 360, s, l },
+                        { h: (h + 210) % 360, s, l }
+                    ];
+                    break;
+                case 'triadic':
+                    colors = [
+                        { h, s, l },
+                        { h: (h + 120) % 360, s, l },
+                        { h: (h + 240) % 360, s, l }
+                    ];
+                    break;
+                case 'square':
+                    colors = [
+                        { h, s, l },
+                        { h: (h + 90) % 360, s, l },
+                        { h: (h + 180) % 360, s, l },
+                        { h: (h + 270) % 360, s, l }
+                    ];
+                    break;
+                case 'tetradic':
+                    colors = [
+                        { h, s, l },
+                        { h: (h + 60) % 360, s, l },
+                        { h: (h + 180) % 360, s, l },
+                        { h: (h + 240) % 360, s, l }
+                    ];
+                    break;
+            }
+
+            renderHarmonyColors(colors);
+        }
+
+        // Render harmony color swatches
+        function renderHarmonyColors(colors) {
+            harmonyColors.innerHTML = '';
+            colors.forEach((color, index) => {
+                const rgb = hslToRgb(color.h, color.s, color.l);
+                const hex = rgbToHex(rgb.r, rgb.g, rgb.b);
+                const swatch = document.createElement('div');
+                swatch.className = 'harmony-swatch';
+                if (index === 0) swatch.classList.add('active');
+                swatch.style.backgroundColor = hex;
+                swatch.title = hex;
+                swatch.addEventListener('click', () => {
+                    updateColorFromHSL(color.h, color.s, color.l);
+                });
+                harmonyColors.appendChild(swatch);
+            });
+        }
+
+        // Update color display values
+        function updateDisplay() {
+            const { hex, rgb, hsl } = currentColor;
+            const oklch = rgbToOklch(rgb.r, rgb.g, rgb.b);
+
+            previewBox.style.backgroundColor = hex;
+            hexValue.textContent = hex;
+            rgbValue.textContent = `${rgb.r}, ${rgb.g}, ${rgb.b}`;
+            hslValue.textContent = `${hsl.h}°, ${hsl.s}%, ${hsl.l}%`;
+            oklchValue.textContent = `${oklch.l.toFixed(2)}, ${oklch.c.toFixed(2)}, ${Math.round(oklch.h)}`;
+        }
+
+        // Event listeners - Mouse
+        colorWheel.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            isDragging = true;
+            wheelSelector.classList.add('dragging');
+            handleWheelInteraction(e);
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                e.preventDefault();
+                handleWheelInteraction(e);
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            wheelSelector.classList.remove('dragging');
+        });
+
+        // Event listeners - Touch
+        colorWheel.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            isDragging = true;
+            wheelSelector.classList.add('dragging');
+            handleWheelInteraction(e);
+        }, { passive: false });
+
+        document.addEventListener('touchmove', (e) => {
+            if (isDragging) {
+                e.preventDefault();
+                handleWheelInteraction(e);
+            }
+        }, { passive: false });
+
+        document.addEventListener('touchend', () => {
+            isDragging = false;
+            wheelSelector.classList.remove('dragging');
+        });
+
+        // Copy to clipboard
+        function copyValue(type) {
+            let text = '';
+            switch (type) {
+                case 'hex': text = currentColor.hex; break;
+                case 'rgb': text = `rgb(${currentColor.rgb.r}, ${currentColor.rgb.g}, ${currentColor.rgb.b})`; break;
+                case 'hsl': text = `hsl(${currentColor.hsl.h}, ${currentColor.hsl.s}%, ${currentColor.hsl.l}%)`; break;
+                case 'oklch':
+                    const oklch = rgbToOklch(currentColor.rgb.r, currentColor.rgb.g, currentColor.rgb.b);
+                    text = `oklch(${oklch.l.toFixed(2)}, ${oklch.c.toFixed(2)}, ${Math.round(oklch.h)})`;
+                    break;
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                toast.textContent = `${text} copied!`;
+                toast.classList.add('show');
+                setTimeout(() => toast.classList.remove('show'), 2000);
+            });
+        }
+
+        // Chat more color options
+        function chatMoreOptions() {
+            window.location.href = 'colors.html';
+        }
+
+        // Color conversion utilities
+        function rgbToHex(r, g, b) {
+            return '#' + [r, g, b].map(x => Math.max(0, Math.min(255, x)).toString(16).padStart(2, '0')).join('').toUpperCase();
+        }
+
+        function hexToRgb(hex) {
+            const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? {
+                r: parseInt(result[1], 16),
+                g: parseInt(result[2], 16),
+                b: parseInt(result[3], 16)
+            } : null;
+        }
+
+        function rgbToHsl(r, g, b) {
+            r /= 255;
+            g /= 255;
+            b /= 255;
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            let h, s, l = (max + min) / 2;
+
+            if (max === min) {
+                h = s = 0;
+            } else {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
+                    case g: h = ((b - r) / d + 2) / 6; break;
+                    case b: h = ((r - g) / d + 4) / 6; break;
+                }
+            }
+
+            return {
+                h: Math.round(h * 360),
+                s: Math.round(s * 100),
+                l: Math.round(l * 100)
+            };
+        }
+
+        function hslToRgb(h, s, l) {
+            s /= 100;
+            l /= 100;
+            const c = (1 - Math.abs(2 * l - 1)) * s;
+            const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+            const m = l - c / 2;
+            let r = 0, g = 0, b = 0;
+
+            if (h < 60) { r = c; g = x; b = 0; }
+            else if (h < 120) { r = x; g = c; b = 0; }
+            else if (h < 180) { r = 0; g = c; b = x; }
+            else if (h < 240) { r = 0; g = x; b = c; }
+            else if (h < 300) { r = x; g = 0; b = c; }
+            else { r = c; g = 0; b = x; }
+
+            return {
+                r: Math.round((r + m) * 255),
+                g: Math.round((g + m) * 255),
+                b: Math.round((b + m) * 255)
+            };
+        }
+
+        function rgbToOklch(r, g, b) {
+            // Simplified OKLCH approximation
+            r /= 255; g /= 255; b /= 255;
+            const max = Math.max(r, g, b);
+            const min = Math.min(r, g, b);
+            const l = (max + min) / 2;
+            const d = max - min;
+            const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+            let h = 0;
+            if (d !== 0) {
+                switch (max) {
+                    case r: h = ((g - b) / d + (g < b ? 6 : 0)) * 60; break;
+                    case g: h = ((b - r) / d + 2) * 60; break;
+                    case b: h = ((r - g) / d + 4) * 60; break;
+                }
+            }
+            return { l: l, c: s * 0.4, h: h };
+        }
+    </script>
+</body>
+
+</html>
